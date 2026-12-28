@@ -6,6 +6,7 @@ import { NAV_HEIGHT } from "../../navigation/constants/height";
 import { useHydrateClassList } from "../hooks/useHydrateClassList";
 import { useSwipeToRefresh } from "../hooks/useSwipeToRefresh";
 import { ClassListWrapper } from "./ClassListWrapper";
+import { RefreshSpinner } from "./RefreshSpinner";
 
 const BodyWrapper = styled.div``;
 
@@ -44,6 +45,9 @@ const MainContent = styled.div<ToggleProps>`
   padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   position: relative;
   margin-left: ${SIDEBAR_WIDTH}px;
+  /* Fill the screen so a short list can still be pulled from anywhere. */
+  box-sizing: border-box;
+  min-height: calc(100dvh - ${NAV_HEIGHT}px - env(safe-area-inset-top, 0px));
 
   @media only screen and (max-width: ${(p) => p.theme.widths.tablet}px) {
     margin-left: 0;
@@ -66,63 +70,6 @@ const MainContent = styled.div<ToggleProps>`
   @media only screen and (max-width: ${(p) => p.theme.widths.mobile}px) {
     padding: 12px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-`;
-
-const SPINNER_SIZE = 40;
-
-const SpinnerContainer = styled.div`
-  padding-top: 10px;
-  position: absolute;
-  left: 0;
-  width: 100%;
-  top: -50px;
-  text-align: center;
-`;
-
-const Spinner = styled.div`
-  display: inline-block;
-  position: relative;
-  width: ${SPINNER_SIZE}px;
-  height: ${SPINNER_SIZE}px;
-  transform-origin: center;
-  transition: transform 0.1s;
-
-  --sp-color: ${(p) => p.theme.colors.accent};
-
-  &.animate div {
-    animation: lds-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    border-color: var(--sp-color) transparent transparent transparent;
-  }
-
-  & div {
-    box-sizing: border-box;
-    display: block;
-    position: absolute;
-    width: ${SPINNER_SIZE}px;
-    height: ${SPINNER_SIZE}px;
-    border: 6px solid var(--sp-color);
-    border-radius: 50%;
-    border-color: var(--sp-color) var(--sp-color) var(--sp-color) transparent;
-
-    &:nth-child(1) {
-      animation-delay: -0.45s;
-    }
-    &:nth-child(2) {
-      animation-delay: -0.3s;
-    }
-    &:nth-child(3) {
-      animation-delay: -0.15s;
-    }
-  }
-
-  @keyframes lds-ring {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
   }
 `;
 
@@ -175,9 +122,11 @@ const FilterIcon = () => (
 
 export const ClassListRoot = () => {
   const { refresh } = useHydrateClassList();
-  const { swipeRef, spinnerRef } = useSwipeToRefresh({ refresh });
-
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const { swipeRef, contentRef, spinnerRef } = useSwipeToRefresh({
+    refresh,
+    disabled: sidebarVisible,
+  });
 
   return (
     <NavbarProvider>
@@ -196,26 +145,22 @@ export const ClassListRoot = () => {
           }}
           ref={swipeRef}
         >
-          <SpinnerContainer>
-            <Spinner ref={spinnerRef}>
-              <div />
-              <div />
-              <div />
-            </Spinner>
-          </SpinnerContainer>
-          <TopBar>
-            <FiltersButton
-              type="button"
-              onClick={(e: MouseEvent<HTMLButtonElement>) => {
-                setSidebarVisible(true);
-                e.stopPropagation();
-              }}
-            >
-              <FilterIcon />
-              Filters
-            </FiltersButton>
-          </TopBar>
-          <ClassListWrapper />
+          <RefreshSpinner ref={spinnerRef} />
+          <div ref={contentRef}>
+            <TopBar>
+              <FiltersButton
+                type="button"
+                onClick={(e: MouseEvent<HTMLButtonElement>) => {
+                  setSidebarVisible(true);
+                  e.stopPropagation();
+                }}
+              >
+                <FilterIcon />
+                Filters
+              </FiltersButton>
+            </TopBar>
+            <ClassListWrapper />
+          </div>
         </MainContent>
       </BodyWrapper>
     </NavbarProvider>
