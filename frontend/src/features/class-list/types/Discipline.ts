@@ -1,5 +1,6 @@
 export interface Discipline {
   id: string;
   name: string;
-  iconUrl: string;
+  /** Null when Peloton has no artwork for the discipline. */
+  iconUrl: Optional<string>;
 }

@@ -66,6 +66,17 @@ export const DisciplineIcon = ({ discipline, size = 32 }: Props) => {
       return theme.colors.secondarySurface;
     }
   }, [discipline.name, theme.colors.secondarySurface]);
+  if (!discipline.iconUrl) {
+    // Without artwork, keep the colored circle so the layout doesn't shift.
+    return (
+      <IconWrapper
+        role="img"
+        aria-label={discipline.name}
+        color={color}
+        size={size}
+      />
+    );
+  }
   return (
     <IconWrapper color={color} size={size}>
       <ImageWrapper
