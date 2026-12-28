@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react";
 import { useMemo } from "react";
 import styled, { useTheme } from "styled-components";
+import stretchingIcon from "../assets/stretching.svg";
 import type { Discipline } from "../types/Discipline";
 
 const COLOR_MAP: { [key: string]: string } = {
@@ -18,6 +19,12 @@ const COLOR_MAP: { [key: string]: string } = {
   Walking: "#ffa8a9",
   Yoga: "#ceffdc",
 };
+
+/** Our own artwork, used only while Peloton has none for the discipline. */
+const FALLBACK_ICONS: { [key: string]: string | undefined } = {
+  Stretching: stretchingIcon,
+};
+
 const PADDING = 0.2;
 
 interface IconWrapperProps {
@@ -68,7 +75,8 @@ export const DisciplineIcon = ({ discipline, size = 32 }: Props) => {
       return theme.colors.secondarySurface;
     }
   }, [discipline.name, theme.colors.secondarySurface]);
-  if (!discipline.iconUrl) {
+  const iconUrl = discipline.iconUrl || FALLBACK_ICONS[discipline.name];
+  if (!iconUrl) {
     // Without artwork, keep the colored circle so the layout doesn't shift.
     return (
       <IconWrapper
@@ -83,7 +91,7 @@ export const DisciplineIcon = ({ discipline, size = 32 }: Props) => {
     <IconWrapper color={color} size={size}>
       <ImageWrapper
         alt={discipline.name}
-        src={discipline.iconUrl}
+        src={iconUrl}
         size={size}
         color={color}
       />
