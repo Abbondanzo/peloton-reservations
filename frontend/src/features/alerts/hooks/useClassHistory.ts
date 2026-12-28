@@ -27,9 +27,9 @@ const isValidSnapshot = (val: unknown): val is ClassSnapshot => {
 
 /**
  * Returns a studio's snapshots from the retention window, flattened and sorted
- * by snapshotAt. Snapshots older than the window are each class's retained
- * "added at" anchor, kept for sellout-speed stats — they are not a record of
- * what the alerter saw that day, so simulations ignore them.
+ * by snapshotAt. Snapshots older than the window are only kept for waitlist fill
+ * stats — they are not a full record of what the alerter saw that day, so
+ * simulations ignore them.
  */
 export const useClassHistory = (
   studioId: string | null

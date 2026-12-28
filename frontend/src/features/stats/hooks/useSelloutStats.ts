@@ -22,9 +22,10 @@ function median(values: number[]): number | null {
 }
 
 /**
- * Records predate the empty-waitlist rule, so some were measured from a class
- * caught part-way through filling and read shorter than the real fill. They
- * are kept — they age out of the per-instructor cap on their own.
+ * Some records predate the current timing rules: a class caught part-way
+ * through filling reads shorter than the real fill, and one listed with open
+ * seats reads longer. They are kept — they age out of the per-instructor cap on
+ * their own.
  */
 const isValidRecord = (val: unknown): val is SelloutRecord => {
   if (!val || typeof val !== "object") return false;
