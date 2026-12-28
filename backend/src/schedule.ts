@@ -159,8 +159,7 @@ export class Schedule {
 
   private compareClass(oldClass: RawClass, newClass: RawClass) {
     return (
-      oldClass.occupancy !== newClass.occupancy ||
-      oldClass.max_occupancy !== newClass.max_occupancy ||
+      oldClass.is_full !== newClass.is_full ||
       oldClass.waiting_count !== newClass.waiting_count
     );
   }

@@ -9,22 +9,30 @@ import {
 import { buildRawClass } from "./testing/fixtures";
 
 describe("isFree", () => {
-  it("is true while occupancy is below capacity", () => {
-    expect(isFree(buildRawClass({ occupancy: 59, max_occupancy: 60 }))).toBe(
+  it("is true when the class has a seat and nobody is waiting", () => {
+    expect(isFree(buildRawClass({ is_full: false, waiting_count: 0 }))).toBe(
       true
     );
   });
 
-  it("is false once occupancy reaches capacity", () => {
-    expect(isFree(buildRawClass({ occupancy: 60, max_occupancy: 60 }))).toBe(
+  it("is false when the class is full, even with an empty waitlist", () => {
+    expect(isFree(buildRawClass({ is_full: true, waiting_count: 0 }))).toBe(
       false
     );
   });
 
-  it("is false when occupancy exceeds capacity", () => {
-    expect(isFree(buildRawClass({ occupancy: 61, max_occupancy: 60 }))).toBe(
+  it("is false when an open seat is owed to the waitlist", () => {
+    expect(isFree(buildRawClass({ is_full: false, waiting_count: 1 }))).toBe(
       false
     );
+  });
+
+  it("ignores occupancy, which Peloton always reports at capacity", () => {
+    expect(
+      isFree(
+        buildRawClass({ is_full: false, occupancy: 39, max_occupancy: 39 })
+      )
+    ).toBe(true);
   });
 });
 
@@ -46,31 +54,33 @@ describe("getWaitlistMax", () => {
     expect(
       getWaitlistMax(
         buildRawClass({
-          waitlist_max_override: 0,
+          waitlist_max_override: -1,
           offering_type: { ...offeringType, waitlist_max: 15 },
         })
       )
     ).toBe(15);
   });
 
-  it("falls back to the default when neither is usable", () => {
-    expect(
-      getWaitlistMax(
-        buildRawClass({
-          waitlist_max_override: 0,
-          offering_type: { ...offeringType, waitlist_max: 0 },
-        })
-      )
-    ).toBe(WAITLIST_MAX);
-  });
+  it.each([0, null])(
+    "falls back to the default when the offering type's cap is %s",
+    (waitlistMax) => {
+      expect(
+        getWaitlistMax(
+          buildRawClass({
+            waitlist_max_override: -1,
+            offering_type: { ...offeringType, waitlist_max: waitlistMax },
+          })
+        )
+      ).toBe(WAITLIST_MAX);
+    }
+  );
 });
 
 describe("isWaitlistFull", () => {
   it("uses the class's own cap rather than the default", () => {
     const offeringType = buildRawClass().offering_type;
     const roomyWaitlist = buildRawClass({
-      occupancy: 60,
-      max_occupancy: 60,
+      is_full: true,
       waiting_count: 12,
       offering_type: { ...offeringType, waitlist_max: 15 },
     });
@@ -99,19 +109,19 @@ describe("isWaitlistFull", () => {
 });
 
 describe("getBookableStatus", () => {
-  it("reports free when seats remain, regardless of waitlist", () => {
-    const rawClass = buildRawClass({
-      occupancy: 10,
-      max_occupancy: 60,
-      waiting_count: WAITLIST_MAX,
-    });
+  it("reports free when a seat is open and nobody is waiting", () => {
+    const rawClass = buildRawClass({ is_full: false, waiting_count: 0 });
     expect(getBookableStatus(rawClass)).toBe("free");
+  });
+
+  it("reports waitlist when an open seat is owed to the waitlist", () => {
+    const rawClass = buildRawClass({ is_full: false, waiting_count: 3 });
+    expect(getBookableStatus(rawClass)).toBe("waitlist");
   });
 
   it("reports waitlist when the class is sold out but the waitlist has room", () => {
     const rawClass = buildRawClass({
-      occupancy: 60,
-      max_occupancy: 60,
+      is_full: true,
       waiting_count: 3,
     });
     expect(getBookableStatus(rawClass)).toBe("waitlist");
@@ -119,8 +129,7 @@ describe("getBookableStatus", () => {
 
   it("reports full when the class and its waitlist are both at capacity", () => {
     const rawClass = buildRawClass({
-      occupancy: 60,
-      max_occupancy: 60,
+      is_full: true,
       waiting_count: WAITLIST_MAX,
     });
     expect(getBookableStatus(rawClass)).toBe("full");

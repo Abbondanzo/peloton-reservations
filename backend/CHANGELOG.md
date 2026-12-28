@@ -1,3 +1,8 @@
+## 0.0.28
+
+- Fixed classes with open seats never being recognized as free. Peloton always reports a class's occupancy as equal to its capacity, so every class looked sold out and "Open spots only" alerts could not fire. Peloton's own full flag is used instead, and a class counts as free when it is not full and nobody is waiting
+- Schedule changes are now picked up when a class sells out or reopens, not only when its waitlist moves
+
 ## 0.0.27
 
 - Replaced "Median time to waitlist" on the Stats page, which never had any data and never could. Studio classes reach the schedule feed with their seats already taken — across a full week of history, not one class was ever seen with a spot open — so the time a class takes to sell out cannot be observed by polling. The page now reports how long an instructor's classes take to fill their waitlist, which is measurable

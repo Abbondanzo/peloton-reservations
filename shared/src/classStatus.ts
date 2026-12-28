@@ -17,8 +17,12 @@ export const getWaitlistMax = (rawClass: RawClass): number => {
   return WAITLIST_MAX;
 };
 
+/**
+ * Whether a seat can be booked right now. While people are waiting, an open
+ * seat goes to them, so Peloton only offers everyone else the waitlist.
+ */
 export const isFree = (rawClass: RawClass): boolean =>
-  rawClass.occupancy < rawClass.max_occupancy;
+  !rawClass.is_full && rawClass.waiting_count === 0;
 
 export const isWaitlistFull = (rawClass: RawClass): boolean =>
   rawClass.waiting_count >= getWaitlistMax(rawClass);

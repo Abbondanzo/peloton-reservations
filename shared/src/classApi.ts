@@ -26,7 +26,7 @@ interface RawOfferingType {
   max_allowed_age: number | null;
   min_allowed_age: number;
   schedule_type: string;
-  waitlist_max: number;
+  waitlist_max: number | null;
 }
 
 interface RawActiveRegistrationStatus {
@@ -46,6 +46,7 @@ export interface RawClass {
   /** ISO timestamp with UTC offset */
   ends_at: string;
   max_occupancy: number;
+  /** Always equal to `max_occupancy`, even with open seats. Use `is_full`. */
   occupancy: number;
   waiting_count: number;
   waitlist_max_override: number;

@@ -21,7 +21,7 @@ export const buildRawClass = (overrides: Partial<RawClass> = {}): RawClass => ({
   starts_at: "2026-04-29T09:00:00-04:00",
   ends_at: "2026-04-29T09:45:00-04:00",
   max_occupancy: 60,
-  occupancy: 10,
+  occupancy: 60,
   waiting_count: 0,
   waitlist_max_override: 0,
   is_appointment: false,

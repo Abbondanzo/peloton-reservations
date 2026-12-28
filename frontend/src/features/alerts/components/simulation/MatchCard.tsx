@@ -52,7 +52,6 @@ export const MatchCard = ({ snapshot, timezone }: Props) => {
     timezone
   );
   const instructorName = snapshot.instructors[0]?.name ?? "Unknown instructor";
-  const spotsLeft = snapshot.maxOccupancy - snapshot.occupancy;
 
   return (
     <Card>
@@ -65,7 +64,7 @@ export const MatchCard = ({ snapshot, timezone }: Props) => {
       </ClassInfo>
       <Meta>
         {snapshot.status === "free"
-          ? `Free · ${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} available`
+          ? "Free"
           : snapshot.status === "waitlist"
             ? `Waitlist · ${snapshot.waitingCount} waiting`
             : "Full"}
