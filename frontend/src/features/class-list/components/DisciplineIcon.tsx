@@ -12,6 +12,8 @@ const COLOR_MAP: { [key: string]: string } = {
   "Outdoor Run/Walk": "#94f3d0",
   Running: "#fde987",
   Strength: "#ffc0d5",
+  Stretching: "#b5f0f5",
+  "Studio Sessions": "#c5c8ff",
   Tread: "#fdbe9f",
   Walking: "#ffa8a9",
   Yoga: "#ceffdc",

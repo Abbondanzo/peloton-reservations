@@ -1,3 +1,4 @@
+import { captureMessage } from "@sentry/react";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithTheme } from "../../../test/renderWithTheme";
@@ -28,5 +29,12 @@ describe("DisciplineIcon", () => {
     );
     expect(screen.getByRole("img", { name: "Cycling" })).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
+  });
+
+  it.each(["Stretching", "Studio Sessions"])("has a color for %s", (name) => {
+    renderWithTheme(
+      <DisciplineIcon discipline={{ id: "1", name, iconUrl: null }} />
+    );
+    expect(captureMessage).not.toHaveBeenCalled();
   });
 });
