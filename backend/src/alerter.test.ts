@@ -74,6 +74,7 @@ interface AlerterInternals {
   handleAlertPreferences(schema: unknown): void;
   handleMessagingTokens(schema: unknown): void;
   processPendingNotifications(): Promise<void>;
+  cleanupOldSnapshots(): Promise<void>;
   pendingNotifications: Map<
     string,
     { userId: string; changeType: string; sendAt: number }
@@ -624,15 +625,52 @@ describe("waitlist fill times", () => {
     });
   });
 
-  it("times a waitlist that fills in one poll from the first sighting", async () => {
-    alerter.handleChange(STUDIO_ID, [
-      { old: buildRawClass(FREE), new: buildRawClass(FULL) },
-    ]);
+  it("times a class listed with open seats from when it sold out", async () => {
+    const soldOutAt = Date.now() - 20 * 60_000;
+    snapshotValue = {
+      [String(classAddedAt)]: { status: "free", waitingCount: 0 },
+      // People can join the waitlist before the poll that sees the sell-out.
+      [String(soldOutAt)]: { status: "waitlist", waitingCount: 3 },
+    };
+
+    alerter.handleChange(STUDIO_ID, [fills()]);
     await vi.waitFor(() => expect(update).toHaveBeenCalled());
 
     expect(update.mock.calls[0][0]).toMatchObject({
-      "selloutStats/1/100/timeToFullMs": 90 * 60_000,
+      "selloutStats/1/100/timeToFullMs": 20 * 60_000,
+      "selloutStats/1/100/addedAt": soldOutAt,
     });
+  });
+
+  it("restarts the clock when seats reopen before the waitlist fills", async () => {
+    const soldOutAgainAt = Date.now() - 5 * 60_000;
+    snapshotValue = {
+      [String(classAddedAt)]: { status: "waitlist", waitingCount: 0 },
+      [String(Date.now() - 30 * 60_000)]: { status: "free", waitingCount: 0 },
+      [String(soldOutAgainAt)]: { status: "waitlist", waitingCount: 1 },
+    };
+
+    alerter.handleChange(STUDIO_ID, [fills()]);
+    await vi.waitFor(() => expect(update).toHaveBeenCalled());
+
+    expect(update.mock.calls[0][0]).toMatchObject({
+      "selloutStats/1/100/timeToFullMs": 5 * 60_000,
+    });
+  });
+
+  it("skips a class that went from open to a full waitlist in one poll", async () => {
+    snapshotValue = {
+      [String(classAddedAt)]: { status: "free", waitingCount: 0 },
+    };
+
+    alerter.handleChange(STUDIO_ID, [
+      { old: buildRawClass(FREE), new: buildRawClass(FULL) },
+    ]);
+    await vi.waitFor(() =>
+      expect(refCalls).toContain("classHistory/7248695/100")
+    );
+
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("skips a class first seen with people already waiting", async () => {
@@ -699,5 +737,50 @@ describe("waitlist fill times", () => {
     );
 
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("class history cleanup", () => {
+  const DAY_MS = 24 * 60 * 60_000;
+  const daysAgo = (days: number) => String(Date.now() - days * DAY_MS);
+  const snapshot = (status: string, startsInDays = 14) => ({
+    status,
+    starts_at: new Date(Date.now() + startsInDays * DAY_MS).toISOString(),
+  });
+
+  const cleanUp = async (snapshots: Record<string, unknown>) => {
+    storedValues[`classHistory/${STUDIO_ID}`] = { "100": snapshots };
+    await internals(alerter).cleanupOldSnapshots();
+    return refCalls.filter((p) => p.startsWith(`classHistory/${STUDIO_ID}/`));
+  };
+
+  it("keeps old snapshots while the waitlist is still filling", async () => {
+    expect(
+      await cleanUp({
+        [daysAgo(20)]: snapshot("free"),
+        [daysAgo(10)]: snapshot("waitlist"),
+      })
+    ).toEqual([]);
+  });
+
+  it("removes only expired snapshots after the first full sighting", async () => {
+    const expired = daysAgo(8);
+    expect(
+      await cleanUp({
+        [daysAgo(20)]: snapshot("free"),
+        [daysAgo(10)]: snapshot("waitlist"),
+        [daysAgo(9)]: snapshot("full"),
+        [expired]: snapshot("waitlist"),
+        [daysAgo(1)]: snapshot("full"),
+      })
+    ).toEqual([`classHistory/${STUDIO_ID}/100/${expired}`]);
+    expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it("drops the whole history once the class has taken place", async () => {
+    expect(await cleanUp({ [daysAgo(20)]: snapshot("free", -8) })).toEqual([
+      `classHistory/${STUDIO_ID}/100`,
+    ]);
+    expect(remove).toHaveBeenCalledOnce();
   });
 });

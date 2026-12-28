@@ -787,9 +787,9 @@ export const StatsRoot = () => {
         <Section>
           <SectionTitle>Waitlist fill speed by instructor</SectionTitle>
           <SectionNote>
-            Studio classes reach the schedule with their seats already gone, so
-            only the waitlist can be timed. Counts classes first seen with an
-            empty waitlist, measured until that waitlist filled.
+            Timed from when a class's seats are gone until its waitlist is full.
+            Classes that already had people waiting when first seen are not
+            counted.
           </SectionNote>
           {selloutStats.state === "idle" || selloutStats.state === "loading" ? (
             <StatusMessage>Loading…</StatusMessage>

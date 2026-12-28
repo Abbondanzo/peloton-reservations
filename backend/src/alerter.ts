@@ -459,24 +459,24 @@ export class Alerter implements DiffDelegate {
   }
 
   /**
-   * How long a class's waitlist took to fill, or null when that is not
-   * measurable.
+   * How long a class's waitlist took to fill once its seats were gone, or null
+   * when that is not measurable.
    *
-   * Studio classes reach the schedule feed with their seats already gone, so
-   * the time it took to sell them cannot be observed by polling — but a class
-   * caught while its waitlist is still empty can be watched filling up from
-   * the start. A class first seen with people already waiting was found
-   * part-way through, and timing the remainder would understate it, so it is
-   * left out rather than averaged in.
+   * Snapshots mark status changes, so the one just before the first full
+   * sighting is where the waitlist began. We only saw it begin if the class was
+   * free before that, or if the waitlist was still empty. Otherwise the class
+   * was found part-way through, and timing the remainder would understate it.
    */
   private deriveWaitlistFill(
     timeline: ClassObservation[]
   ): { addedAt: number; timeToFullMs: number } | null {
-    const first = timeline[0];
-    if (first.waitingCount !== 0) return null;
-    const full = timeline.find((entry) => entry.status === "full");
-    if (!full || full.at <= first.at) return null;
-    return { addedAt: first.at, timeToFullMs: full.at - first.at };
+    const fullIndex = timeline.findIndex((entry) => entry.status === "full");
+    const full = timeline[fullIndex];
+    const start = timeline[fullIndex - 1];
+    if (start?.status !== "waitlist") return null;
+    const soldOutOnWatch = timeline[fullIndex - 2]?.status === "free";
+    if (!soldOutOnWatch && start.waitingCount !== 0) return null;
+    return { addedAt: start.at, timeToFullMs: full.at - start.at };
   }
 
   private async recordWaitlistFill(
@@ -566,11 +566,10 @@ export class Alerter implements DiffDelegate {
   }
 
   /**
-   * Trims class history. Two snapshots per class define its waitlist fill
-   * time — the first sighting and the first full-waitlist sighting — so those
-   * are kept for as long as the class is relevant, even once they age past the
-   * retention window. Once the class itself has happened, the whole node is
-   * dropped.
+   * Trims class history. Everything up to a class's first full sighting is
+   * needed to time its waitlist, so that is kept for as long as the class is
+   * relevant, even once it ages past the retention window. Once the class
+   * itself has happened, the whole node is dropped.
    */
   private async cleanupOldSnapshots(): Promise<void> {
     const cutoff = Date.now() - CLASS_HISTORY_RETENTION_MS;
@@ -603,12 +602,11 @@ export class Alerter implements DiffDelegate {
             continue;
           }
 
-          const keep = new Set([
-            timestamps[0],
-            timestamps.find((ts) => snapshots[ts]?.status === "full"),
-          ]);
-          for (const timestampStr of timestamps) {
-            if (keep.has(timestampStr)) continue;
+          const firstFull = timestamps.findIndex(
+            (ts) => snapshots[ts]?.status === "full"
+          );
+          if (firstFull === -1) continue;
+          for (const timestampStr of timestamps.slice(firstFull + 1)) {
             if (Number(timestampStr) < cutoff) {
               removals.push(
                 db

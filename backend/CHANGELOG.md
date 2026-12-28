@@ -1,3 +1,9 @@
+## 0.0.29
+
+- Waitlist fill times on the Stats page now start when a class's seats are gone, instead of when the class was first seen. Classes listed with open seats were counting the time those seats took to sell, which made their waitlists look slower to fill than they were. Times already recorded are kept as they are
+- Classes seen selling out now get a fill time even if people joined the waitlist before the next schedule check
+- Classes that go from open to a full waitlist between two schedule checks are no longer given a fill time, since the waitlist was never seen filling
+
 ## 0.0.28
 
 - Fixed classes with open seats never being recognized as free. Peloton always reports a class's occupancy as equal to its capacity, so every class looked sold out and "Open spots only" alerts could not fire. Peloton's own full flag is used instead, and a class counts as free when it is not full and nobody is waiting
