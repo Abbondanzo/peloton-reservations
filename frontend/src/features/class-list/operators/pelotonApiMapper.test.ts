@@ -108,13 +108,10 @@ describe("mapClasses", () => {
     expect(mapOne().duration).toBe(45 * 60);
   });
 
-  it("derives the bookable status from occupancy and waitlist", () => {
-    expect(
-      mapOne({ occupancy: 60, max_occupancy: 60, waiting_count: 2 }).status
-    ).toBe("waitlist");
-    expect(
-      mapOne({ occupancy: 60, max_occupancy: 60, waiting_count: 10 }).status
-    ).toBe("full");
+  it("derives the bookable status from open seats and the waitlist", () => {
+    expect(mapOne({ is_full: false, waiting_count: 0 }).status).toBe("free");
+    expect(mapOne({ is_full: true, waiting_count: 2 }).status).toBe("waitlist");
+    expect(mapOne({ is_full: true, waiting_count: 10 }).status).toBe("full");
   });
 
   it("uses the first instructor when a class has several", () => {

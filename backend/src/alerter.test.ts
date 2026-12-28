@@ -82,9 +82,9 @@ interface AlerterInternals {
 
 const internals = (alerter: Alerter) => alerter as unknown as AlerterInternals;
 
-const FREE = { occupancy: 10, max_occupancy: 60, waiting_count: 0 };
-const WAITLISTED = { occupancy: 60, max_occupancy: 60, waiting_count: 2 };
-const FULL = { occupancy: 60, max_occupancy: 60, waiting_count: 10 };
+const FREE = { is_full: false, waiting_count: 0 };
+const WAITLISTED = { is_full: true, waiting_count: 2 };
+const FULL = { is_full: true, waiting_count: 10 };
 
 let alerter: Alerter;
 const originalNodeEnv = process.env.NODE_ENV;
@@ -222,13 +222,13 @@ describe("handleChange", () => {
     expect(pending()).toMatchObject([{ changeType: "waitlist_changed" }]);
   });
 
-  it("queues nothing when occupancy moves but the status does not", () => {
+  it("queues nothing when the waitlist moves but the status does not", () => {
     withAlerts(buildAlert({ maxStatus: "free" }));
 
     alerter.handleChange(STUDIO_ID, [
       {
-        old: buildRawClass(FREE),
-        new: buildRawClass({ ...FREE, occupancy: 11 }),
+        old: buildRawClass(WAITLISTED),
+        new: buildRawClass({ ...WAITLISTED, waiting_count: 3 }),
       },
     ]);
 
@@ -246,8 +246,8 @@ describe("handleChange", () => {
   it("does not write a history snapshot when the status is unchanged", () => {
     alerter.handleChange(STUDIO_ID, [
       {
-        old: buildRawClass(FREE),
-        new: buildRawClass({ ...FREE, occupancy: 11 }),
+        old: buildRawClass(WAITLISTED),
+        new: buildRawClass({ ...WAITLISTED, waiting_count: 3 }),
       },
     ]);
 

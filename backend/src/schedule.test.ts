@@ -169,8 +169,7 @@ describe("diff", () => {
   });
 
   it.each([
-    ["occupancy", { occupancy: 11 }],
-    ["max_occupancy", { max_occupancy: 61 }],
+    ["is_full", { is_full: true }],
     ["waiting_count", { waiting_count: 1 }],
   ])("reports a change when %s moves", async (_field, change) => {
     const schedule = await initialized([buildRawClass({ id: 1 })]);
@@ -196,12 +195,12 @@ describe("diff", () => {
   it("compares against the previous diff, not the original snapshot", async () => {
     const schedule = await initialized([buildRawClass({ id: 1 })]);
     fetchMock.mockResolvedValueOnce(
-      okResponse([buildRawClass({ id: 1, occupancy: 11 })])
+      okResponse([buildRawClass({ id: 1, waiting_count: 1 })])
     );
     await schedule.diff();
 
     fetchMock.mockResolvedValueOnce(
-      okResponse([buildRawClass({ id: 1, occupancy: 11 })])
+      okResponse([buildRawClass({ id: 1, waiting_count: 1 })])
     );
     expect((await schedule.diff()).changed).toEqual([]);
   });

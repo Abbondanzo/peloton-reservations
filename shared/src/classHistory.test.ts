@@ -9,7 +9,7 @@ describe("buildSnapshot", () => {
     const rawClass = buildRawClass({
       occupancy: 42,
       max_occupancy: 60,
-      waiting_count: 3,
+      waiting_count: 0,
     });
     expect(buildSnapshot(rawClass, 1700000000000)).toEqual({
       snapshotAt: 1700000000000,
@@ -18,7 +18,7 @@ describe("buildSnapshot", () => {
       disciplineId: "5",
       occupancy: 42,
       maxOccupancy: 60,
-      waitingCount: 3,
+      waitingCount: 0,
       status: "free",
       name: "45 min Club Bangers Ride",
     });
@@ -36,8 +36,7 @@ describe("buildSnapshot", () => {
   it("computes the status at snapshot time", () => {
     const snapshot = buildSnapshot(
       buildRawClass({
-        occupancy: 60,
-        max_occupancy: 60,
+        is_full: true,
         waiting_count: WAITLIST_MAX,
       }),
       1

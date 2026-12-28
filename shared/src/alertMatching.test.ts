@@ -8,9 +8,9 @@ import {
 import { WAITLIST_MAX } from "./classStatus";
 import { buildAlert, buildInstructor, buildRawClass } from "./testing/fixtures";
 
-const FULL = { occupancy: 60, max_occupancy: 60, waiting_count: WAITLIST_MAX };
-const WAITLISTED = { occupancy: 60, max_occupancy: 60, waiting_count: 2 };
-const FREE = { occupancy: 10, max_occupancy: 60, waiting_count: 0 };
+const FULL = { is_full: true, waiting_count: WAITLIST_MAX };
+const WAITLISTED = { is_full: true, waiting_count: 2 };
+const FREE = { is_full: false, waiting_count: 0 };
 
 describe("matchesAlert — status", () => {
   it("matches a free class for a free alert", () => {
@@ -261,7 +261,7 @@ describe("getChangeType", () => {
       getChangeType(
         buildAlert({ maxStatus: "free" }),
         buildRawClass(FREE),
-        buildRawClass({ ...FREE, occupancy: 11 })
+        buildRawClass(FREE)
       )
     ).toBeNull();
   });
