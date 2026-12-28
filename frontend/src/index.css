@@ -1,6 +1,16 @@
 html {
   height: 100%;
-  overscroll-behavior-y: none;
+}
+
+/*
+ * Stops the page bouncing past its edges on desktop and in the installed app,
+ * which has its own pull-to-refresh. Mobile browsers have to keep the bounce:
+ * without it, their built-in pull-to-refresh is disabled.
+ */
+@media (pointer: fine), (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: none;
+  }
 }
 
 body,
