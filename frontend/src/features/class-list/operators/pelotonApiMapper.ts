@@ -20,16 +20,23 @@ export const mapInstructors = (response: any): Instructor[] => {
   return unsortedInstructors.sort((a, b) => a.name.localeCompare(b.name));
 };
 
+// Peloton sends `image: null` for categories that have no artwork.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const mapIconUrl = (rawImage: any): Optional<string> => {
+  if (!rawImage?.url) {
+    return null;
+  }
+  return rawImage.url
+    .replace("{height}", rawImage.original_height || 48)
+    .replace("{width}", rawImage.original_width || 48);
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mapDiscipline = (rawDiscipline: any): Discipline => {
-  const height = rawDiscipline.image.original_height || 48;
-  const width = rawDiscipline.image.original_width || 48;
   return {
     id: String(rawDiscipline.id),
     name: rawDiscipline.name,
-    iconUrl: rawDiscipline.image.url
-      .replace("{height}", height)
-      .replace("{width}", width),
+    iconUrl: mapIconUrl(rawDiscipline.image),
   };
 };
 

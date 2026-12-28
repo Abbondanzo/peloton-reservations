@@ -12,6 +12,8 @@ const COLOR_MAP: { [key: string]: string } = {
   "Outdoor Run/Walk": "#94f3d0",
   Running: "#fde987",
   Strength: "#ffc0d5",
+  Stretching: "#b5f0f5",
+  "Studio Sessions": "#c5c8ff",
   Tread: "#fdbe9f",
   Walking: "#ffa8a9",
   Yoga: "#ceffdc",
@@ -66,6 +68,17 @@ export const DisciplineIcon = ({ discipline, size = 32 }: Props) => {
       return theme.colors.secondarySurface;
     }
   }, [discipline.name, theme.colors.secondarySurface]);
+  if (!discipline.iconUrl) {
+    // Without artwork, keep the colored circle so the layout doesn't shift.
+    return (
+      <IconWrapper
+        role="img"
+        aria-label={discipline.name}
+        color={color}
+        size={size}
+      />
+    );
+  }
   return (
     <IconWrapper color={color} size={size}>
       <ImageWrapper

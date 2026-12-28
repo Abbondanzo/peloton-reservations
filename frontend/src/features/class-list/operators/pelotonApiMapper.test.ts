@@ -68,6 +68,17 @@ describe("mapDisciplines", () => {
     expect(discipline.iconUrl).toBe("https://example.com/48x48/x.png");
   });
 
+  it.each([
+    ["the image is null", { image: null }],
+    ["the image is missing", { image: undefined }],
+    ["the image has no url", { image: { url: null } }],
+  ])("maps the icon to null when %s", (_, overrides) => {
+    const [discipline] = mapDisciplines({
+      results: [rawDiscipline(overrides)],
+    });
+    expect(discipline).toEqual({ id: "5", name: "Cycling", iconUrl: null });
+  });
+
   it("sorts disciplines by name", () => {
     const names = mapDisciplines({
       results: [
@@ -147,6 +158,23 @@ describe("mapClasses", () => {
   it("does not report Sentry noise for a valid class", () => {
     mapOne();
     expect(captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("still maps every class when one discipline has no image", () => {
+    const withCategory = (id: number, category: unknown) => ({
+      ...buildRawClass({ id }),
+      offering_type: { ...buildRawClass().offering_type, category },
+    });
+    const mapped = mapClasses({
+      results: [
+        withCategory(1, rawDiscipline()),
+        withCategory(2, rawDiscipline({ image: null })),
+      ],
+    });
+    expect(mapped.map((c) => c.discipline.iconUrl)).toEqual([
+      "https://example.com/96x96/cycling.png",
+      null,
+    ]);
   });
 
   it("maps every class in the response", () => {
