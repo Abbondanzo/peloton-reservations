@@ -103,6 +103,7 @@ const IconsColumn = styled.div`
 const Meta = styled.div`
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 `;
 
 const ClassName = styled.div`
@@ -117,24 +118,48 @@ const ClassName = styled.div`
   `}
 `;
 
+const DOT_SPACE = 14;
+
+/**
+ * Items wrap onto their own line when they don't fit side by side. Each leads
+ * with a dot. The negative margin pushes a dot that starts a line outside Meta,
+ * which clips it.
+ */
 const ClassSubtitle = styled.div`
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  row-gap: 2px;
   font-size: 14px;
   color: ${(p) => p.theme.colors.secondary};
-  margin-top: 3px;
+  margin: 3px 0 0 -${DOT_SPACE}px;
   ${mediaMobile`
     font-size: 12px;
   `}
 `;
 
-const SubtitleDot = styled.span`
-  color: ${(p) => p.theme.borderColor};
+const SubtitleItem = styled.div`
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+
+  &::before {
+    content: "·";
+    flex-shrink: 0;
+    width: ${DOT_SPACE}px;
+    text-align: center;
+  }
+`;
+
+const SubtitleText = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
 const MobileDisciplineIcon = styled.div`
   display: none;
+  margin-left: 6px;
   ${mediaMobile`
     display: flex;
     align-items: center;
@@ -236,12 +261,15 @@ export const ClassListItem = memo(({ clazz }: Props) => {
       <Meta>
         <ClassName>{clazz.name}</ClassName>
         <ClassSubtitle>
-          {clazz.instructor.name}
-          <SubtitleDot>·</SubtitleDot>
-          {clazz.discipline.name}
-          <MobileDisciplineIcon>
-            <DisciplineIcon discipline={clazz.discipline} size={20} />
-          </MobileDisciplineIcon>
+          <SubtitleItem>
+            <SubtitleText>{clazz.instructor.name}</SubtitleText>
+          </SubtitleItem>
+          <SubtitleItem>
+            <SubtitleText>{clazz.discipline.name}</SubtitleText>
+            <MobileDisciplineIcon>
+              <DisciplineIcon discipline={clazz.discipline} size={20} />
+            </MobileDisciplineIcon>
+          </SubtitleItem>
         </ClassSubtitle>
       </Meta>
 
