@@ -1,6 +1,7 @@
 import styled, { css, useTheme } from "styled-components";
 import { useBookableStatuses } from "../hooks/useBookableStatuses";
 import type { BookableStatus } from "../types/BookableStatus";
+import { FilterCheckBox } from "./atoms/FilterCheckList";
 import { FilterGroupHeader } from "./atoms/FilterGroupHeader";
 
 const ChipsRow = styled.div`
@@ -16,7 +17,12 @@ interface ChipProps {
 }
 
 const Chip = styled.button<ChipProps>`
-  padding: 5px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border-width: 1.5px;
+  border-style: solid;
   border-radius: 20px;
   font-family: inherit;
   font-size: 14px;
@@ -27,12 +33,12 @@ const Chip = styled.button<ChipProps>`
   ${(p) =>
     p.$active
       ? css`
-          border: 1.5px solid ${p.$color};
+          border-color: ${p.$color};
           background-color: ${p.$color}14;
           color: ${p.$color};
         `
       : css`
-          border: 1px solid ${p.theme.borderColor};
+          border-color: ${p.theme.borderColor};
           background-color: transparent;
           color: ${p.theme.colors.secondary};
 
@@ -40,6 +46,23 @@ const Chip = styled.button<ChipProps>`
             background-color: ${p.theme.colors.hoverSurface};
           }
         `}
+`;
+
+/** The filter lists' checkbox, scaled down and in the chip's own color. */
+const ChipCheckBox = styled(FilterCheckBox)`
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-width: 1.5px;
+  border-color: currentColor;
+  background-color: ${(p) => (p.$checked ? "currentColor" : "transparent")};
+
+  &::after {
+    box-sizing: border-box;
+    width: 8px;
+    height: 5px;
+    border-color: ${(p) => p.theme.colors.mainSurface};
+  }
 `;
 
 export const BookableStatusGroup = () => {
@@ -53,7 +76,8 @@ export const BookableStatusGroup = () => {
       status: "waitlist",
       color: theme.colors.status.waitlist.text,
     },
-    { label: "Full", status: "full", color: theme.colors.status.full.text },
+    // The status color for "full" is fainter than an unselected chip.
+    { label: "Full", status: "full", color: theme.colors.secondary },
   ];
 
   return (
@@ -73,6 +97,7 @@ export const BookableStatusGroup = () => {
               onClick={() => toggleBookableStatus(option.status)}
               aria-pressed={active}
             >
+              <ChipCheckBox $checked={active} aria-hidden />
               {option.label}
             </Chip>
           );
