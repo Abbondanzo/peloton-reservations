@@ -5,6 +5,7 @@ import { ThemeProvider } from "styled-components";
 import { MessagingProvider } from "./features/messaging/providers/MessagingProvider";
 import { router } from "./features/navigation/constants/router";
 import { SessionProvider } from "./features/session/components/SessionProvider";
+import { UpdateBanner } from "./features/service-worker/components/UpdateBanner";
 import { store } from "./features/store/constants/store";
 import { darkTheme, lightTheme } from "./features/theme/constants/theme";
 import { ThemeModeContext } from "./features/theme/context/ThemeModeContext";
@@ -37,6 +38,7 @@ function App() {
             </MessagingProvider>
           </SessionProvider>
         </Provider>
+        <UpdateBanner />
       </ThemeProvider>
     </ThemeModeContext.Provider>
   );

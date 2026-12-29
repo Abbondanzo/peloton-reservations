@@ -42,6 +42,7 @@ Types are defined in `shared/src/alerts.ts` and `frontend/src/features/`. Look t
 - RTK Query for Peloton API calls: `useGetClassesQuery`, `useGetDisciplinesQuery`, `useGetInstructorsQuery`
 - Redux slices for local UI state (filters, session, studioSelector)
 - Studio ID stored in Redux + localStorage via `studioStorage.ts`
+- App updates: a new service worker waits until the user taps Update in `UpdateBanner`, which sends it `SKIP_WAITING` and reloads. `useAppUpdate` checks for new versions when the app returns to the foreground and hourly. Don't call `skipWaiting()` on install in `messaging-sw.ts`: it skips the banner (PR previews are the exception)
 
 ## Routes
 

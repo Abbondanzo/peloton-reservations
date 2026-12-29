@@ -19,7 +19,7 @@ export default ({ mode }: { mode: string }) => {
       VitePWA({
         srcDir: "src",
         filename: "messaging-sw.ts",
-        registerType: "autoUpdate",
+        registerType: "prompt",
         scope: base,
         base,
         strategies: "injectManifest",

@@ -64,6 +64,12 @@ if (self.location.pathname.includes("/pr-preview/")) {
 
   clientsClaim();
 
+  // A new version waits here until the user accepts it in the UpdateBanner, so
+  // the app never changes underneath an open window.
+  self.addEventListener("message", (event) => {
+    if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  });
+
   // Custom message handling
   if (app) {
     const messaging = getMessaging(app);
